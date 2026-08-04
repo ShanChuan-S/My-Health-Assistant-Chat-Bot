@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Message as MessageProps } from "ai/react";
-import { useChat } from '@ai-sdk/react';
+import { useChat } from "@ai-sdk/react";
 import Form from "@/components/form";
 import Message from "@/components/message";
 import cx from "@/utils/cx";
@@ -14,10 +13,16 @@ export default function Home() {
   const formRef = useRef<HTMLFormElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // ✅ 关键修改：手动管理 input 状态
+  const [input, setInput] = useState<string>("");
+
   const [streaming, setStreaming] = useState<boolean>(false);
 
-  const { messages, input, handleInputChange, handleSubmit, setInput } =
+  const { messages, sendMessage } =
     useChat({
+      // transport: {
+      //   api: "/api",
+      // },
       api: "/api",
       initialMessages: [
         {
@@ -28,8 +33,8 @@ export default function Home() {
 Your AI-powered assistant for navigating the world of health and wellness.`,
         },
       ],
-      onResponse: async (response) => {
-        console.log("🔥 onResponse triggered!", response);
+      onFinish: async (response) => {
+        console.log("🔥 onFinish triggered!", response);
 
         setStreaming(false);
       },
@@ -70,7 +75,7 @@ Your AI-powered assistant for navigating the world of health and wellness.`,
     <main className="relative max-w-screen-md p-4 md:p-6 mx-auto flex min-h-svh !pb-32 md:!pb-40 overflow-y-auto">
       <div className="w-full">
         {/* loading */}
-        {messages.map((message: MessageProps) => {
+        {messages.map((message) => {
           return <Message key={message.id} {...message} />;
         })}
         {streaming && <MessageLoading />}

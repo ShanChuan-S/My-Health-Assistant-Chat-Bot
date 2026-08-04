@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { streamText } from "ai";
+import { streamText, generateText } from "ai";
 import { AIMessage, ChatMessage, HumanMessage } from "@langchain/core/messages";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { UpstashVectorStore } from "@/app/vectorstore/UpstashVectorStore";
