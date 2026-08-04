@@ -8,6 +8,7 @@ import cx from "@/utils/cx";
 import PoweredBy from "@/components/powered-by";
 import MessageLoading from "@/components/message-loading";
 import { INITIAL_QUESTIONS } from "@/utils/const";
+import { DefaultChatTransport } from 'ai';
 
 export default function Home() {
   const formRef = useRef<HTMLFormElement>(null);
@@ -18,57 +19,65 @@ export default function Home() {
 
   const [streaming, setStreaming] = useState<boolean>(false);
 
-  const { messages, sendMessage } =
-    useChat({
-      // transport: {
-      //   api: "/api",
-      // },
+  const { messages, sendMessage } = useChat({
+    transport: new DefaultChatTransport({
       api: "/api",
-      initialMessages: [
-        {
-          id: "0",
-          role: "system",
-          content: `**Welcome to Health Assistant**
+    }),
+    messages: [
+      {
+        id: "0",
+        role: "system",
+        parts:[
+          {
+            type: "text",
+            text: `**Welcome to Health Assistant**
 
 Your AI-powered assistant for navigating the world of health and wellness.`,
-        },
-      ],
-      onFinish: async (response) => {
-        console.log("🔥 onFinish triggered!", response);
-
-        setStreaming(false);
+          }
+        ]
       },
-    });
+    ],
+    onFinish: async (response) => {
+      console.log("🔥 onFinish triggered!", response);
+
+      setStreaming(false);
+    },
+  });
 
   useEffect(() => {
     console.log("📩 Updated Messages:", messages);
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView();
+    }
   }, [messages]);
 
   const onClickQuestion = (value: string) => {
     setInput(value);
     setTimeout(() => {
       formRef.current?.dispatchEvent(
-        new Event("submit", {
-          cancelable: true,
-          bubbles: true,
-        }),
+        new Event("submit", { cancelable: true, bubbles: true }),
       );
     }, 1);
   };
 
-  useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView();
-    }
-  }, [messages]);
-
   const onSubmit = useCallback(
     (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      handleSubmit(e);
+      if (!input.trim()) return;
+
+      sendMessage({ text: input });
+      
       setStreaming(true);
+      setInput("");
     },
-    [handleSubmit],
+    [input, sendMessage],
+  );
+
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setInput(e.target.value);
+    },
+    [],
   );
 
   return (
