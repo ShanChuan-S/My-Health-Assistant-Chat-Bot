@@ -19,6 +19,11 @@ NEWSPIDER_MODULE = "health_scraper.spiders"
 # Obey robots.txt rules
 ROBOTSTXT_OBEY = True
 
+
+# settings.py
+CONCURRENT_REQUESTS = 5  # 降低并发数，减少 API 请求频率
+CONCURRENT_REQUESTS_PER_DOMAIN = 5  # 针对单个域名的并发数
+
 # Configure maximum concurrent requests performed by Scrapy (default: 16)
 #CONCURRENT_REQUESTS = 32
 

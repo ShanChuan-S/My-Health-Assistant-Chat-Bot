@@ -1,12 +1,24 @@
 import React from "react";
 import Markdown from "markdown-to-jsx";
 import cx from "@/utils/cx";
-import { Message as MessageProps } from "ai/react";
+import type { UIMessage } from "ai";
 import UpstashLogo from "@/components/upstash-logo";
 import { IconUser } from "@tabler/icons-react";
 
-const Message: React.FC<MessageProps> = ({ content, role }) => {
+const getMessageText = (parts: UIMessage["parts"]) =>
+  parts
+    .filter((part) => part.type === "text")
+    .map((part) => {
+      if (typeof part === "string") {
+        return part;
+      }
+      return part.text ?? "";
+    })
+    .join("");
+
+const Message: React.FC<UIMessage> = ({ parts, role }) => {
   const isUser = role === "user";
+  const content = getMessageText(parts);
 
   return (
     <article

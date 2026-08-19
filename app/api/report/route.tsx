@@ -1,5 +1,5 @@
 // streamObject: Vercel AI SDK 提供的核心函数，专门用于生成结构化的 JSON 对象
-import { streamObject } from 'ai';
+import { streamObject, type LanguageModel } from 'ai';
 
 // createOpenAI: Vercel AI SDK 的适配器，用来连接兼容 OpenAI 接口的模型（这里接 DeepSeek）
 import { createOpenAI } from '@ai-sdk/openai';
@@ -47,7 +47,8 @@ export async function POST(req: Request) {
         // 2. 调用 AI SDK 的 streamObject 方法
         const result = streamObject({
             // model: 指定使用的模型，这里用 DeepSeek 的通用对话模型
-            model: deepseek('deepseek-chat'),
+            // model: deepseek('deepseek-chat') as unknown as LanguageModel,
+            model: deepseek('deepseek-v4-flash') as unknown as LanguageModel,
             // schema: 传入刚才定义的 Zod 结构，AI 会强制按照这个结构输出
             schema: ReportSchema,
             // prompt: 给 AI 的具体指令。
